@@ -68602,7 +68602,7 @@ function songListHtml() {
     var chPlays = grp.list.reduce(function (acc, x) { return acc + playCountOf(x.id); }, 0);
     html += '<div class="channelbar"><h3>📺 ' + esc(ch.name) + '</h3>' +
       '<span class="count">' + grp.list.length + '개' + (chPlays ? ' · ▶ ' + chPlays + '회' : '') + '</span>' +
-      '<button class="chip sm ' + (rOn ? 'on sky' : '') + '" data-act="ch-repeat-cycle" data-id="' + ch.id + '" title="켜면 채널 끝에서 처음으로 돌아가 계속 틀어요">' + rLabel + '</button>' +
+      '<button class="chip sm ' + (rOn ? 'on sky' : '') + '" data-act="ch-repeat-cycle" data-id="' + ch.id + '" title="켜면 이 채널 영상을 처음부터 계속 반복해요">' + rLabel + '</button>' +
       '<button class="chip sm ' + (ch.onlySelected ? 'on coral' : '') + '" data-act="ch-only-picked" data-id="' + ch.id + '" title="아이 모드에서 ⭐ 고른 것만 보이기">⭐ 고른 것만</button>' +
       '<button class="btn sm ghost" data-act="edit-channel" data-id="' + ch.id + '">채널 수정</button>' +
       '</div>';
@@ -72537,8 +72537,8 @@ function openChannelEditor(id) {
     '<div class="field"><label>설명</label><input type="text" id="ch-memo" value="' + esc(ch ? (ch.memo || '') : '') + '" placeholder="어떤 채널인지 적어 두세요"></div>' +
     '<div class="field"><label>채널 주소 (선택)</label><input type="url" id="ch-url" value="' + esc(ch ? (ch.url || '') : '') + '" placeholder="https://www.youtube.com/@..."></div>' +
     '<div class="field"><label>반복재생</label><select id="ch-repeat">' +
-    '<option value="next"' + (rMode === 'next' ? ' selected' : '') + '>🔁 끔 — 마지막 편에서 정지</option>' +
-    '<option value="loop-all"' + (rMode === 'loop-all' ? ' selected' : '') + '>🔁 켬 — 채널 끝에서 처음으로 돌아가 반복</option>' +
+    '<option value="next"' + (rMode === 'next' ? ' selected' : '') + '>🔁 끔 — 채널 끝에서 정지</option>' +
+    '<option value="loop-all"' + (rMode === 'loop-all' ? ' selected' : '') + '>🔁 켬 — 이 채널 영상을 처음부터 계속 반복</option>' +
     '</select></div>' +
     '<div class="field"><label><input type="checkbox" id="ch-only-selected"' + (ch && ch.onlySelected ? ' checked' : '') + '> ⭐ 아이 모드에서 고른 영상만 열기 (꺼두면 전부 열어둠)</label></div>' +
     '<div class="field"><label>⏰ 하루에 볼 영상 제한 (편까지 · 비워 두면 제한 없음)</label>' +
@@ -73202,7 +73202,7 @@ function onClick(e) {
         var on = (rch.repeatMode || 'next') !== 'loop-all';
         rch.repeatMode = on ? 'loop-all' : 'next';
         save(); render();
-        toast(on ? '🔁 켰어요 — 채널 끝에서 처음으로 돌아가 계속 틀어요' : '🔁 껐어요 — 마지막 편에서 멈춰요');
+        toast(on ? '🔁 켰어요 — 이 채널 영상을 처음부터 계속 반복해요' : '🔁 껐어요 — 채널 끝에서 멈춰요');
         break;
       }
       case 'ch-only-picked': {
