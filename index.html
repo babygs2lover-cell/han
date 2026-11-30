@@ -69884,12 +69884,12 @@ function queueSongs() {
   }
 
   var sec = (cur && cur.section) || (cch && cch.section) || '';
+  if (!sec) return [p.id];   /* 구별도 채널도 없으면 그 곡에서 끝 (라이브러리 전체로 새지 않게) */
   var out = base.filter(function (id) {
     var ch = idx.chans[id];
     if (ch && ch.section === 'mom') return false;
     var s2 = idx.songs[id] || {};
-    var sec2 = s2.section || (ch && ch.section) || '';
-    return sec ? sec2 === sec : !sec2;
+    return (s2.section || (ch && ch.section) || '') === sec;
   });
   if (out.indexOf(p.id) < 0) out.push(p.id);
   return out;
@@ -72957,8 +72957,8 @@ function onClick(e) {
           tb.setAttribute('aria-pressed', nextR === 'loop-all' ? 'true' : 'false');
         }
         toast(nextR === 'loop-all' ? '🔁 켜 두면 이 영상을 처음부터 계속 반복해요' : '🔁 끄면 이 채널의 다음 편으로 넘어가요');
-        /* 영상이 막 끝나 다음 편 카운트다운이 돌고 있을 때 켜면, 그 자리에서 이 영상을 다시 튼다 */
-        if (nextR === 'loop-all' && YTP.timer) loopCurrentVideo();
+        /* 영상이 막 끝나 다음 편 카드/카운트다운이 떠 있을 때 켜면, 그 자리에서 이 영상을 다시 튼다 */
+        if (nextR === 'loop-all' && (YTP.timer || (YTP.overlayOn && document.body.classList.contains('ended')))) loopCurrentVideo();
         break;
       }
       case 'player-toggle-audio':
