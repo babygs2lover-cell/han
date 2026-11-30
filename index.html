@@ -70099,6 +70099,7 @@ function mountPlayer(vid) {
   var host = document.getElementById('yt-player');
   if (!host || !vid) return;
   YTP.autoTheaterDone = false;
+  YTP.failed = false;
   if (!(window.YT && window.YT.Player)) {
     loadYTAPI();
     YTP.pending = vid;
@@ -70194,6 +70195,7 @@ function showPlayerFallback(msg) {
   var wrap = document.querySelector('.player-frame');
   if (!wrap) return;
   if (wrap.querySelector('.player-fallback')) return;
+  YTP.failed = true;
   playerTouchOff();   /* 대안 카드의 단추를 바로 만질 수 있게 터치막은 끈다 */
   var s = songById(App.player && App.player.id);
   var thumb = (s && s.vid) ? 'https://i.ytimg.com/vi/' + s.vid + '/hqdefault.jpg' : '';
@@ -70535,13 +70537,16 @@ function hidePlayerBar() {
   if (pk) pk.classList.add('on');
   /* 영상이 실제로 돌고 있을 때만 영상 위 터치막을 켠다 —
      아직 시작 전이거나 앱 안 재생이 막혀 대안 카드가 뜬 경우엔 유튜브·카드 단추를 그대로 만질 수 있게 */
-  if (videoPlaying()) playerTouchOn(); else playerTouchOff();
+  if (videoRunning()) playerTouchOn(); else playerTouchOff();
 }
 
-function videoPlaying() {
+function videoRunning() {
   try {
+    if (YTP.failed) return false;
     if (YTP.player && window.YT && YTP.player.getPlayerState) {
-      return YTP.player.getPlayerState() === window.YT.PlayerState.PLAYING;
+      var st = YTP.player.getPlayerState();
+      /* 재생 중 · 잠깐 멈춰 불러오는 중 둘 다 '영상이 돌고 있음'으로 본다 */
+      return st === window.YT.PlayerState.PLAYING || st === window.YT.PlayerState.BUFFERING;
     }
   } catch (e) { }
   return false;
