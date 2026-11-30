@@ -872,6 +872,14 @@ body.theater .bar-peek.on{opacity:.9;pointer-events:auto;}
 body.theater.lb-v .bar-peek{right:calc(var(--lb-right,0px) / 2);top:50%;transform:translate(50%,-50%);}
 body.theater.lb-h .bar-peek{right:50%;bottom:calc(var(--lb-bottom,0px) / 2);transform:translate(50%,50%);}
 body.theater.lb-o .bar-peek{right:10px;top:calc(10px + env(safe-area-inset-top));}
+/* 영상 위 투명 터치막 — 조작 단추가 숨었을 때만 켠다.
+   유튜브 iframe이 화면 대부분을 덮고 있어도, 이 막이 한 번 탭을 먼저 받아 단추를 다시 띄운다 */
+.ptouch{display:none;}
+body.theater .ptouch{display:block;position:absolute;z-index:11;
+  left:var(--lb-left,0px);right:var(--lb-right,0px);top:var(--lb-top,0px);bottom:var(--lb-bottom,0px);
+  background:transparent;pointer-events:none;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+body.theater .ptouch.on{pointer-events:auto;}
 /* 세로 화면(가로 고정이 안 되는 기기): 영상을 옆으로 눕혀 꽉 채운다.
    이미 가로이거나 기기 자체 전체화면(fs-native)이면 회전하지 않고 가로 화면을 그대로 채운다 */
 @media (orientation: portrait){
@@ -69944,6 +69952,9 @@ function viewPlayer() {
     (App.player.audioMode ? '<div class="audio-player-box" id="audio-player-box"><div class="ap-emo">' + coverEmoji(s) + '</div><b>' + esc(cleanTitle(s.title)) + '</b><audio id="audio-player" controls style="width:100%;max-width:440px;margin-top:12px"></audio><div class="tiny muted" id="audio-status" style="margin-top:6px">음원 불러오는 중...</div></div>'
                           : '<div id="yt-player"></div>') +
     '</div>' +
+    /* 영상 위 투명 터치막 — 단추가 숨었을 때만 켜져, 영상(유튜브 재생기)이 손가락을 먹기 전에
+       우리가 한 번 탭을 받아 조작 단추를 바로 다시 띄운다 */
+    (App.player.audioMode ? '' : '<div class="ptouch" id="player-touch" aria-hidden="true"></div>') +
     '<div class="player-bar">' +
     '<button class="btn sm ghost" data-act="player-close">← 목록</button>' +
     '<button class="btn sm sky" data-act="player-expand">⛶ 화면</button>' +
@@ -70183,6 +70194,7 @@ function showPlayerFallback(msg) {
   var wrap = document.querySelector('.player-frame');
   if (!wrap) return;
   if (wrap.querySelector('.player-fallback')) return;
+  playerTouchOff();   /* 대안 카드의 단추를 바로 만질 수 있게 터치막은 끈다 */
   var s = songById(App.player && App.player.id);
   var thumb = (s && s.vid) ? 'https://i.ytimg.com/vi/' + s.vid + '/hqdefault.jpg' : '';
   wrap.innerHTML = '<div class="player-fallback" style="' + (thumb ? "background-image:linear-gradient(rgba(30,22,18,.72),rgba(30,22,18,.86)),url('" + thumb + "');background-size:cover;background-position:center;" : '') + '">' +
@@ -70494,6 +70506,10 @@ function showPlayerBar(ms) {
   if (tc) tc.classList.remove('hide');
   var pk = peekNode();
   if (pk) pk.classList.remove('on');
+  /* 터치막은 단추가 나타난 뒤 잠깐(0.38초) 뒤에 끈다 — 단추를 띄우려고 친 그 손가락이
+     영상(유튜브)으로 새어 들어가 재생이 멈추거나 넘어가지 않게 */
+  clearTimeout(PTOUCH.off);
+  PTOUCH.off = setTimeout(playerTouchOff, 380);
   clearBarTimer();
   /* 숨었다 나타나는 순간에는 잠깐(0.36초) 단추를 받지 않는다 —
      보려고 톡 친 손가락에 '목록' 같은 단추가 바로 눌리지 않게 */
@@ -70517,6 +70533,55 @@ function hidePlayerBar() {
   [barNode(), tcNode()].forEach(function (n) { if (n) { n.classList.add('hide'); n.classList.remove('pe'); } });
   var pk = peekNode();
   if (pk) pk.classList.add('on');
+  /* 영상이 실제로 돌고 있을 때만 영상 위 터치막을 켠다 —
+     아직 시작 전이거나 앱 안 재생이 막혀 대안 카드가 뜬 경우엔 유튜브·카드 단추를 그대로 만질 수 있게 */
+  if (videoPlaying()) playerTouchOn(); else playerTouchOff();
+}
+
+function videoPlaying() {
+  try {
+    if (YTP.player && window.YT && YTP.player.getPlayerState) {
+      return YTP.player.getPlayerState() === window.YT.PlayerState.PLAYING;
+    }
+  } catch (e) { }
+  return false;
+}
+
+/* ---------- 영상 위 투명 터치막 (단추가 숨었을 때만) ---------- */
+var PTOUCH = { off: null, wired: null };
+
+function playerTouchOn() {
+  var el = document.getElementById('player-touch');
+  if (el) el.classList.add('on');
+}
+
+function playerTouchOff() {
+  clearTimeout(PTOUCH.off);
+  PTOUCH.off = null;
+  var el = document.getElementById('player-touch');
+  if (el) el.classList.remove('on');
+}
+
+/* 화면을 다시 그려도(다른 영상으로 넘어가도) 그때마다 새 터치막에 같은 동작을 붙인다 */
+function wirePlayerTouch() {
+  var el = document.getElementById('player-touch');
+  if (!el || PTOUCH.wired === el) return;
+  PTOUCH.wired = el;
+  el.addEventListener('pointerdown', function (e) {
+    /* 유튜브 재생기로 손가락이 새지 않도록 여기서 받는다 */
+    e.preventDefault();
+    showPlayerBar(4000);   /* 한 번 탭 → 조작 단추 즉시 다시 표시 */
+  }, false);
+  el.addEventListener('touchstart', function (e) {
+    /* 포인터 이벤트가 없는 브라우저 몫 */
+    if (e.cancelable) e.preventDefault();
+    showPlayerBar(4000);
+  }, { passive: false });
+  el.addEventListener('click', function (e) {
+    /* 터치막이 꺼진 뒤 뒤늦게 도착한 클릭이 영상으로 가지 않게 */
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 }
 
 function nativeFsOn() {
@@ -70591,6 +70656,7 @@ function setTheater(on, skipNative) {
     [barNode(), tcNode()].forEach(function (n) { if (n) n.classList.remove('hide'); });
     var pk = peekNode();
     if (pk) pk.classList.remove('on');
+    playerTouchOff();
   }
 }
 
@@ -70811,6 +70877,7 @@ function mountPlayerIfNeeded() {
   if (App.view !== 'player' || !App.player) return;
   var s = songById(App.player.id);
   if (!s) return;
+  wirePlayerTouch();
   if (theaterOn()) { layoutTheaterBars(); showPlayerBar(4000); }
   if (App.player.audioMode) { mountAudioPlayer(s); return; }
   if (YTP.apiFailed) { showPlayerFallback('영상 재생기를 불러오지 못했어요'); return; }
