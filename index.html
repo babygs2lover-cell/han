@@ -69853,10 +69853,52 @@ function playerRepeatMode() {
   return m === 'loop-all' ? 'loop-all' : 'next';   /* 예전 1곡 반복은 반복재생으로 취급 */
 }
 
+/* 곡 id → 곡·채널을 한 번에 찾는다 (곡이 3천 개가 넘어 매번 songById/channelOf로 훑으면 느리다) */
+function songIndexNow() {
+  var songs = {}, chans = {};
+  (S.channels || []).forEach(function (ch) {
+    (ch.songs || []).forEach(function (s) { if (!songs[s.id]) { songs[s.id] = s; chans[s.id] = ch; } });
+  });
+  return { songs: songs, chans: chans };
+}
+
+/* 다음 편 / 자동재생 큐 — 모든 채널·모든 영상에 같은 규칙.
+   ① 채널이 있으면 그 채널 곡 안에서만 돈다 (끝에서 다른 채널로 넘어가지 않는다)
+   ② 단독 곡·채널 없는 곡은 같은 구별(section) 안에서만 — 👩 엄마 공부는 절대 섞지 않는다
+   ③ 그래서 🔁 반복재생이 꺼져 있으면 채널 끝에서 멈춘다 */
+function queueSongs() {
+  var p = App.player;
+  if (!p || !p.id) return [];
+  var idx = songIndexNow();
+  var cur = idx.songs[p.id] || null;
+  var cch = idx.chans[p.id] || null;
+  var base = (p.list || []).filter(function (id) { return !!idx.songs[id]; });
+  if (base.indexOf(p.id) < 0) base.push(p.id);
+
+  if (cch && !cch.solo) {
+    var keep = {};
+    (cch.songs || []).forEach(function (s) { keep[s.id] = 1; });
+    var inCh = base.filter(function (id) { return !!keep[id]; });
+    if (inCh.length > 1) return inCh;
+    return [p.id];   /* 한 곡짜리 채널은 그 곡에서 끝 */
+  }
+
+  var sec = (cur && cur.section) || (cch && cch.section) || '';
+  var out = base.filter(function (id) {
+    var ch = idx.chans[id];
+    if (ch && ch.section === 'mom') return false;
+    var s2 = idx.songs[id] || {};
+    var sec2 = s2.section || (ch && ch.section) || '';
+    return sec ? sec2 === sec : !sec2;
+  });
+  if (out.indexOf(p.id) < 0) out.push(p.id);
+  return out;
+}
+
 function nextInList() {
   var p = App.player;
   if (!p) return null;
-  var list = p.list.filter(function (id) { return !!songById(id); });
+  var list = queueSongs();
   var ix = list.indexOf(p.id);
   for (var i = ix + 1; i < list.length; i++) if (list[i] !== p.id) return list[i];
   if (playerRepeatMode() === 'loop-all') {
@@ -69883,7 +69925,7 @@ function viewPlayer() {
   infoBits += '<span class="pill sun" id="player-playcount">▶ ' + playCountOf(s.id) + '회 재생</span>';
 
   var rMode = playerRepeatMode();
-  /* 반복은 🔁 반복재생 한 가지 — 켜면 채널 끝에서 처음으로 돌아가고, 끄면 마지막 편에서 멈춘다 */
+  /* 반복은 🔁 반복재생 한 가지 — 켜면 지금 영상만 처음부터 계속 되풀이하고, 끄면 채널의 다음 편으로 넘어간다 */
   var rLabel = '🔁 반복재생';
   var hasAudio = !!(s.hasAudio || s.audioUrl);
   var slowOn = (YTP.rate || 1) !== 1;
@@ -70155,6 +70197,14 @@ function showPlayerFallback(msg) {
 function onVideoEnded() {
   var curCh = App.player ? channelOf(App.player.id) : null;
   var curSong = App.player ? songById(App.player.id) : null;
+
+  /* 🔁 반복재생 켜짐: 어느 채널·어느 영상이든 다음 편으로 넘어가지 않고
+     지금 영상만 큰 화면 그대로 처음부터 다시 튼다 (재생기를 새로 만들지 않아 iOS 자동재생도 막히지 않는다) */
+  if (playerRepeatMode() === 'loop-all') {
+    loopCurrentVideo();
+    return;
+  }
+
   var ov = document.getElementById('next-overlay');
   if (!ov) return;
   var tt = ov.querySelector('.nx-title');
@@ -70187,21 +70237,8 @@ function onVideoEnded() {
   var nx = nextInList();
   var ns = nx ? songById(nx) : null;
 
-  /* 🔁 반복재생 켜짐: 화면은 그대로 두고 다음 편(마지막 뒤엔 1번 편)을 바로 이어서 */
-  if (playerRepeatMode() === 'loop-all') {
-    clearInterval(YTP.timer); YTP.timer = null;
-    var keepSmall = !theaterOn();
-    stopAutoNext();
-    if (ns) {
-      playAt(nx);
-      if (keepSmall) setTheater(false, true);   /* 작게 보던 중이었으면 그대로 작게 */
-    } else if (curSong) {
-      replayCurrent();
-    }
-    return;
-  }
-
-  /* 🔁 반복재생 꺼짐: 작은 화면(세로)으로 돌아가 ⭐ 다 봤어요 카드를 띄우고 5초 뒤 다음 편 */
+  /* 🔁 반복재생 꺼짐: 작은 화면(세로)으로 돌아가 ⭐ 다 봤어요 카드를 띄우고 5초 뒤 다음 편
+     (다음 편은 지금 채널 안에서만 — 채널 끝이면 '마지막 편이에요'로 멈춘다) */
   if (theaterOn()) {
     setTheater(false);
     try { window.scrollTo({ top: 0 }); } catch (e) { }
@@ -70353,6 +70390,33 @@ function stopAutoNext() {
   if (theaterOn()) showPlayerBar(4000);
 }
 
+/* 🔁 반복재생 — 화면·재생기를 그대로 둔 채 지금 영상만 처음부터 (다른 채널로 넘어가지 않는다) */
+function loopCurrentVideo() {
+  stopAutoNext();
+  var au = document.getElementById('audio-player');
+  if (au) {
+    try { au.currentTime = 0; } catch (e) { }
+    try { au.play(); } catch (e) { }
+    return;
+  }
+  if (YTP.player && YTP.player.seekTo) {
+    try { YTP.player.seekTo(0, true); YTP.player.playVideo(); } catch (e) { }
+    /* iOS·사파리에서 끝 상태에서 바로 안 돌아갈 때가 있어 한 번 더 밀어 준다 */
+    clearTimeout(YTP.loopGuard);
+    YTP.loopGuard = setTimeout(function () {
+      try {
+        if (YTP.player && YTP.player.getPlayerState && YTP.player.getPlayerState() === window.YT.PlayerState.ENDED) {
+          YTP.player.seekTo(0, true);
+          YTP.player.playVideo();
+        }
+      } catch (e) { }
+    }, 450);
+    if (theaterOn()) showPlayerBar(4000);
+  } else if (App.player) {
+    playAt(App.player.id);   /* 재생기가 없어진 상태면 같은 영상으로 다시 */
+  }
+}
+
 /* ⟲ 한 번 더 — 화면을 다시 그리지 않고 같은 영상만 처음부터 (크게 보기·전체화면 그대로) */
 function replayCurrent() {
   stopAutoNext();
@@ -70391,7 +70455,7 @@ function playNext() {
 function prevInList() {
   var p = App.player;
   if (!p) return null;
-  var list = p.list.filter(function (id) { return !!songById(id); });
+  var list = queueSongs();
   var ix = list.indexOf(p.id);
   if (ix > 0) return list[ix - 1];
   if (playerRepeatMode() === 'loop-all' && list.length > 1) {
@@ -72892,7 +72956,9 @@ function onClick(e) {
           tb.classList.toggle('on', nextR === 'loop-all');
           tb.setAttribute('aria-pressed', nextR === 'loop-all' ? 'true' : 'false');
         }
-        toast(nextR === 'loop-all' ? '🔁 켜 두면 채널 끝에서 처음으로 돌아가 계속 틀어요' : '🔁 끄면 마지막 편에서 멈춰요');
+        toast(nextR === 'loop-all' ? '🔁 켜 두면 이 영상을 처음부터 계속 반복해요' : '🔁 끄면 이 채널의 다음 편으로 넘어가요');
+        /* 영상이 막 끝나 다음 편 카운트다운이 돌고 있을 때 켜면, 그 자리에서 이 영상을 다시 튼다 */
+        if (nextR === 'loop-all' && YTP.timer) loopCurrentVideo();
         break;
       }
       case 'player-toggle-audio':
