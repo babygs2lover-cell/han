@@ -916,7 +916,7 @@ A.bear = () => bgc('#F6EEE3') +
   ellipse(60, 60, 6, 4.6, INK) + arc('M60 65v4') + arc('M54 72q6 5 12 0');
 A.bird = () => bgc('#E8F6FF') +
   ellipse(58, 66, 30, 24, '#5AA9E6') + circle(58, 38, 20, '#5AA9E6') +
-  path('M54 48l-4 12 12-6z', '#F5C542') + dot(64, 34, 4) +
+  path('M77 32l14 7-14 7z', '#F2842B') + dot(65, 33, 4) +
   path('M66 64q16 4 14 18q-14-2-14-18z', '#8FC6F0') +
   path('M30 62l-16-8 4 14z', '#3E86C4') + arc('M50 90v10', 2.8) + arc('M66 90v10', 2.8) +
   arc('M42 100h16', 2.8) + arc('M58 100h16', 2.8);
@@ -1010,29 +1010,27 @@ F.milk = () => bgc('#F1F7FF') +
 F.water = () => bgc('#E9F6FF') +
   path('M40 26h40l-6 74a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', '#E9F6FF') +
   path('M42 58h36l-4 42a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', '#6FC0EE', 'stroke-width="0"') +
-  path('M40 26h40l-6 74a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', 'none', 'stroke-width="3.2"') +
-  path('M92 20c4 7 8 10 8 15a8 8 0 0 1-16 0c0-5 4-8 8-15z', '#4AA8E0');
+  path('M40 26h40l-6 74a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', 'none', 'stroke-width="3.2"');
 F.juice = () => bgc('#FFF3E6') +
   path('M40 30h40l-6 70a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', '#FFFFFF') +
   path('M42 60h36l-4 40a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', '#F2842B', 'stroke-width="0"') +
   path('M40 30h40l-6 70a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', 'none', 'stroke-width="3.2"') +
-  path('M58 28l6-22', 'none', 'stroke-width="5" stroke="#E8453C" stroke-linecap="round"') +
-  `<path d="M52 40h16" stroke="#F5C542" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
+  path('M58 28l6-22', 'none', 'stroke-width="5" stroke="#E8453C" stroke-linecap="round"');
 F.egg = () => bgc('#FFF9EA') +
   path('M34 62c0-16 10-30 26-30s28 12 28 28-10 26-26 26S34 76 34 62z', '#FFFFFF') +
-  path('M30 54c-6 2-8 8-4 10s10 0 10-6', '#FFFFFF') +
   circle(60, 60, 13, '#F5C518') + `<circle cx="56" cy="56" r="4" fill="#FFE28A"/>`;
 F.rice = () => bgc('#F3F7F2') +
   path('M24 64h72c-2 22-16 34-36 34S26 86 24 64z', '#FFFFFF') +
   path('M24 64h72', 'none', 'stroke-width="3.2"') +
   path('M34 60c0-14 12-24 26-24s26 10 26 24z', '#FFFFFF') +
   path('M40 50q6-8 14-10', 'none', 'stroke-width="2.6" stroke="#DCE5EE"') +
-  path('M62 34q10 2 14 12', 'none', 'stroke-width="2.6" stroke="#DCE5EE"') +
-  path('M84 30q11 8 8 20', 'none', 'stroke-width="4" stroke="#C9B27A" stroke-linecap="round"');
+  path('M62 34q10 2 14 12', 'none', 'stroke-width="2.6" stroke="#DCE5EE"');
 F.cheese = () => bgc('#FFF8DE') +
-  path('M22 82l40-46 34 20-24 40z', '#F5C518') + path('M22 82l34 14 24-40', 'none', 'stroke-width="0"') +
-  circle(52, 72, 7, '#FFE28A', 'stroke-width="2.4"') + circle(64, 84, 5, '#FFE28A', 'stroke-width="2.4"') +
-  circle(76, 52, 5, '#FFE28A', 'stroke-width="2.4"');
+  `<path d="M30 48l18-18h48L80 48z" fill="#FFDE7A" ${O}/>` +
+  `<path d="M80 48l16-18v42L80 88z" fill="#E0AC2E" ${O}/>` +
+  rect(30, 48, 50, 40, 5, '#F5C518') +
+  circle(46, 62, 7, '#FFDE7A', 'stroke-width="2.4"') + circle(66, 74, 5, '#FFDE7A', 'stroke-width="2.4"') +
+  circle(64, 56, 4, '#FFDE7A', 'stroke-width="2.4"');
 F.pizza = () => bgc('#FFEFE4') +
   path('M60 22L96 96q-36 14 -72 0z', '#F5C542') +
   path('M60 22L96 96q-36 14 -72 0z', '#F2842B', 'transform="translate(6 18) scale(.86)"') +
