@@ -790,8 +790,8 @@ const hairBob = (c = HAIR) => path('M34 50c0-18 11-29 26-29s26 11 26 29v12c0 5-7
 
 /* ================= 가족 ================= */
 const P = {};
-const dome = (c) => `<path d="M20 116c0-22 18-34 40-34s40 12 40 34z" fill="${c}" ${O}/>`;
-const neckP = (skin = SKIN) => `<rect x="50" y="64" width="20" height="20" rx="9" fill="${skin}" ${O}/>`;
+const dome = (c) => `<path d="M10 116C10 84 32 66 60 66s50 18 50 50z" fill="${c}" ${O}/>`;
+const neckP = () => '';
 const faceP = (cy = 45, r = 22, skin = SKIN) => circle(60, cy, r, skin);
 const eyesP = (cy = 47, gap = 7, r = 3.1) => dot(60 - gap, cy, r) + dot(60 + gap, cy, r);
 const cheek = (y = 57) => `<ellipse cx="43.5" cy="${y}" rx="4" ry="2.5" fill="#F58FA8" opacity=".5"/><ellipse cx="76.5" cy="${y}" rx="4" ry="2.5" fill="#F58FA8" opacity=".5"/>`;
