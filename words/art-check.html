@@ -51,11 +51,12 @@ P.mom = () => bgc('#FFE9EF') +
 P.dad = () => bgc('#E4EEFF') + neckP() + dome('#4B7FD6') + faceP() +
   fringe('#3E2B20') + eyesP() + smile(60, 57, 7, 4.5);
 P.baby = () => bgc('#FFF4E1') +
-  `<path d="M38 116c0-20 10-30 22-30s22 10 22 30z" fill="#FFFDF6" ${O}/>` +
-  `<path d="M48 92h24l-4 20H52z" fill="#FFE3A8" ${O}/>` +
-  circle(60, 50, 19, SKIN) + path('M56 32q4-6 8-2-3 5-8 2z', '#6B4A32') +
-  dot(54, 50, 2.8) + dot(66, 50, 2.8) + smile(60, 58, 5.5, 4) +
-  `<ellipse cx="45" cy="55" rx="3.6" ry="2.4" fill="#F58FA8" opacity=".55"/><ellipse cx="75" cy="55" rx="3.6" ry="2.4" fill="#F58FA8" opacity=".55"/>`;
+  `<path d="M34 116c0-20 12-32 26-32s26 12 26 32z" fill="#FFFDF6" ${O}/>` +
+  `<path d="M56 88h8l-2 8h-4z" fill="#FFD9E2" ${O}/>` +
+  circle(60, 52, 20, SKIN) +
+  path('M54 33c0-6 8-7 9-1 0 5-6 7-9 1z', '#7A5230') +
+  dot(53, 52, 3) + dot(67, 52, 3) + smile(60, 60, 6, 4) +
+  `<ellipse cx="43" cy="57" rx="3.8" ry="2.4" fill="#F58FA8" opacity=".6"/><ellipse cx="77" cy="57" rx="3.8" ry="2.4" fill="#F58FA8" opacity=".6"/>`;
 P.brother = () => bgc('#E9F7E4') + neckP() + dome('#7CBF5A') + faceP() +
   `<path d="M38 44c0-15 9-24 22-24s22 9 22 24c0 3-4 3-5 0-2-5-5-8-9-10 0 4-6 6-13 6-5 0-9 1-12 4-1 3-5 3-5 0z" fill="#4A3226" ${O}/>` +
   eyesP() + smile(60, 57, 7, 4.5);
@@ -65,25 +66,26 @@ P.sister = () => bgc('#FFF6D9') + circle(31, 52, 10, '#4A3226') + circle(89, 52,
 P.grandma = () => bgc('#F3E9FF') + circle(60, 20, 10, '#C9CAD2') + hairBob('#C9CAD2') +
   neckP() + dome('#9B7BC4') + faceP() + fringe('#C9CAD2') + gl() + smile(60, 58, 6, 3.5) + cheek('#E8A0B4');
 P.grandpa = () => bgc('#EEF3E8') + neckP() + dome('#8A7B5C') + faceP() +
-  `<ellipse cx="38" cy="50" rx="6" ry="13" fill="#D6D6DB" ${O}/><ellipse cx="82" cy="50" rx="6" ry="13" fill="#D6D6DB" ${O}/>` +
-  gl() + `<path d="M52 59q8 6 16 0q-8-4-16 0z" fill="#D6D6DB" ${O}/>` + smile(60, 64, 5, 3) +
-  arc('M44 38q6-3 12 0', 2.6, '#B9BAC1') + arc('M64 38q6-3 12 0', 2.6, '#B9BAC1');
+  `<path d="M38 46c0-12 8-19 22-19s22 7 22 19c0 2-3 3-4 1-3-6-8-9-18-9s-15 3-18 9c-1 2-4 1-4-1z" fill="#D6D6DB" ${O}/>` +
+  `<ellipse cx="37" cy="54" rx="4" ry="7" fill="#D6D6DB" ${O}/><ellipse cx="83" cy="54" rx="4" ry="7" fill="#D6D6DB" ${O}/>` +
+  gl() + `<path d="M53 59q7 5 14 0" fill="none" stroke="#B9BAC1" stroke-width="3.6" stroke-linecap="round"/>` +
+  smile(60, 64, 5, 3);
 P.family = () => bgc('#FFF6E9') +
-  `<path d="M44 116c0-14 7-22 16-22s16 8 16 22z" fill="#7CBF5A" ${O}/>` + circle(60, 72, 14, SKIN) +
-  path('M52 70c0-10 4-15 8-15s8 5 8 15c-3-4-5-6-8-6s-5 2-8 6z', '#4A3226') +
-  dot(55, 72, 2.4) + dot(65, 72, 2.4) + smile(60, 78, 4.5, 3) +
-  `<path d="M10 116c0-16 11-25 24-25s24 9 24 25z" fill="#F0678C" ${O}/>` + circle(34, 76, 15, SKIN) +
-  path('M23 78c0-11 5-17 11-17s11 6 11 17v4c0 3-4 3-4 0v-4c0-3-3-5-7-5s-7 2-7 5v4c0 3-4 3-4 0z', '#4A3226') +
-  dot(29, 77, 2.4) + dot(39, 77, 2.4) + smile(34, 83, 4, 3) +
-  `<path d="M62 116c0-16 11-25 24-25s24 9 24 25z" fill="#4B7FD6" ${O}/>` + circle(86, 76, 15, SKIN) +
-  path('M75 78c0-11 5-17 11-17s11 6 11 17c0 3-4 3-5 0-2-5-4-7-6-7s-4 2-6 7c-1 3-5 3-5 0z', '#3E2B20') +
-  dot(81, 77, 2.4) + dot(91, 77, 2.4) + smile(86, 83, 4, 3);
+  `<path d="M8 116c0-15 10-24 24-24s24 9 24 24z" fill="#F0678C" ${O}/>` + circle(32, 72, 15, SKIN) +
+  `<path d="M17 74c0-12 6-18 15-18s15 6 15 18v6c0 4-5 4-5 0v-6c0-3-4-5-10-5s-10 2-10 5v6c0 4-5 4-5 0z" fill="#4A3226" ${O}/>` +
+  dot(27, 72, 2.4) + dot(37, 72, 2.4) + smile(32, 79, 4, 3) +
+  `<path d="M64 116c0-15 10-24 24-24s24 9 24 24z" fill="#4B7FD6" ${O}/>` + circle(88, 72, 15, SKIN) +
+  `<path d="M73 74c0-12 6-18 15-18s15 6 15 18c0 3-4 3-5 0-2-6-5-8-10-8s-8 2-10 8c-1 3-5 3-5 0z" fill="#3E2B20" ${O}/>` +
+  dot(83, 72, 2.4) + dot(93, 72, 2.4) + smile(88, 79, 4, 3) +
+  `<path d="M46 116c0-13 6-21 14-21s14 8 14 21z" fill="#7CBF5A" ${O}/>` + circle(60, 82, 12, SKIN) +
+  `<path d="M49 82c0-9 5-14 11-14s11 5 11 14c-3-4-5-6-11-6s-8 2-11 6z" fill="#4A3226" ${O}/>` +
+  dot(56, 82, 2.2) + dot(64, 82, 2.2) + smile(60, 87, 3.6, 2.6);
 P.boy = () => bgc('#E9F4FF') + neckP() + dome('#57A7E0') + faceP() +
   `<path d="M38 44c0-15 9-24 22-24s22 9 22 24c0 3-4 3-5 0-2-5-5-8-9-10 0 4-6 6-13 6-5 0-9 1-12 4-1 3-5 3-5 0z" fill="#3E2B20" ${O}/>` +
   eyesP() + smile(60, 57, 7, 4.5) +
   circle(90, 94, 13, '#E8453C') + arc('M85 90q5 5 10 0', 2.2, '#FFFFFF');
 P.girl = () => bgc('#FFEFF6') + circle(88, 46, 9, '#4A3226') + neckP() + dome('#8E7BD6') + faceP() + fringe('#4A3226') +
-  eyesP() + smile(60, 57, 7, 4.5) + cheek('#F0789E') + `<circle cx="84" cy="36" r="4" fill="#F0678C" ${O}/>`;
+  eyesP() + smile(60, 57, 7, 4.5) + cheek('#F0789E') + `<circle cx="79" cy="38" r="4.2" fill="#F0678C" ${O}/>`;
 P.uncle = () => bgc('#E6F6F2') + neckP() + dome('#2FA48F') + faceP() + fringe('#2E211A') + eyesP() +
   `<path d="M52 58q4 3 8 1q4 2 8-1" fill="none" stroke="#2E211A" stroke-width="3.4" stroke-linecap="round"/>` +
   smile(60, 62, 5, 3);
