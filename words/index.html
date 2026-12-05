@@ -196,6 +196,7 @@ main{padding:14px 16px calc(env(safe-area-inset-bottom) + 28px);flex:1}
 </style>
 </head>
 <body>
+<div id="app">
 <header>
   <button id="back" type="button" aria-label="뒤로">‹</button>
   <div id="title">한결이 영단어</div>
@@ -203,6 +204,7 @@ main{padding:14px 16px calc(env(safe-area-inset-bottom) + 28px);flex:1}
 </header>
 <main id="main"></main>
 <div id="toast" role="status" aria-live="polite"></div>
+</div>
 <script>
 const TOPICS = [
 {
