@@ -1,0 +1,387 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{font-family:-apple-system,sans-serif;background:#fffaf3;margin:0;padding:12px}
+.g{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.c{background:#fff;border-radius:12px;padding:6px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.c svg{width:100%;height:auto;display:block;background:#fbf7f1;border-radius:8px}
+.n{font-size:12px;font-weight:700;margin-top:4px}.k{font-size:10px;color:#888}
+</style></head><body><div class="g" id="g"></div>
+<script>/* 한결이 영단어 — 인라인 SVG 그림 72개 (viewBox 0 0 120 120) */
+const ARTS = {};
+const INK = '#3b332e';
+const O = `stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+const SKIN = '#FFDCC2';
+const HAIR = '#4A3226';
+
+const bgc = (c) => `<circle cx="60" cy="60" r="54" fill="${c}"/>`;
+const dot = (x, y, r = 3.6, f = INK) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const arc = (d, w = 3.2, c = INK) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const smile = (cx, cy, w = 8, h = 6) => arc(`M${cx - w} ${cy} q${w} ${h} ${2 * w} 0`);
+const frown = (cx, cy, w = 8, h = 6) => arc(`M${cx - w} ${cy + h} q${w} ${-h} ${2 * w} 0`);
+const ellipse = (cx, cy, rx, ry, fill, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${O} ${extra}/>`;
+const rect = (x, y, w, h, r, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${O} ${extra}/>`;
+const circle = (cx, cy, r, fill, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${O} ${extra}/>`;
+const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${O} ${extra}/>`;
+
+/* ---------- 사람 공통 ---------- */
+const headEl = (r = 23, cy = 46, skin = SKIN) => circle(60, cy, r, skin);
+const neckEl = (skin = SKIN, y = 62) => rect(53, y, 14, 16, 6, skin);
+const bodyEl = (color) => path('M18 116c0-22 19-35 42-35s42 13 42 35z', color);
+const eyesEl = (y = 46, gap = 8, r = 3.6) => dot(60 - gap, y, r) + dot(60 + gap, y, r);
+const glasses = () => circle(52, 46, 9, 'none', 'stroke-width="2.6" fill="none"') + circle(68, 46, 9, 'none', 'stroke-width="2.6" fill="none"') + arc('M61 46h-2', 2.6);
+const blush = (c = '#F58FA8') => `<ellipse cx="38" cy="66" rx="6" ry="3.4" fill="${c}" opacity=".55"/><ellipse cx="82" cy="66" rx="6" ry="3.4" fill="${c}" opacity=".55"/>`;
+
+const hairLong = (c = HAIR) => path('M33 50c0-18 11-29 27-29s27 11 27 29v24c0 6-9 6-9 0V50c0-5-8-9-18-9s-18 4-18 9v24c0 6-9 6-9 0z', c);
+const hairShort = (c = HAIR) => path('M37 46c0-15 10-24 23-24s23 9 23 24c0 3-4 4-5 1-4-8-11-12-18-12s-14 4-18 12c-1 3-5 2-5-1z', c);
+const hairSpiky = (c = HAIR) => path('M38 44l2-10 7 6 4-10 7 8 6-8 5 9 6-6 3 10c0-14-9-21-20-21s-22 7-20 22z', c);
+const hairBob = (c = HAIR) => path('M34 50c0-18 11-29 26-29s26 11 26 29v12c0 5-7 5-7 0v-8h-2v10c0 4-6 4-6 0V50c0-5-7-8-15-8s-15 3-15 8v14c0 4-6 4-6 0V52h-2z', c);
+
+/* ================= 가족 ================= */
+const P = {};
+const dome = (c) => `<path d="M20 116c0-22 18-34 40-34s40 12 40 34z" fill="${c}" ${O}/>`;
+const neckP = (skin = SKIN) => `<rect x="54" y="60" width="12" height="18" rx="5" fill="${skin}" ${O}/>`;
+const faceP = (cy = 45, r = 22, skin = SKIN) => circle(60, cy, r, skin);
+const eyesP = (cy = 47, gap = 7, r = 3.1) => dot(60 - gap, cy, r) + dot(60 + gap, cy, r);
+const cheek = (y = 53) => `<ellipse cx="39" cy="${y}" rx="4.2" ry="2.6" fill="#F58FA8" opacity=".55"/><ellipse cx="81" cy="${y}" rx="4.2" ry="2.6" fill="#F58FA8" opacity=".55"/>`;
+const fringe = (c) => `<path d="M38 45c0-15 9-24 22-24s22 9 22 24c0 3-4 3-5 0-4-9-10-13-17-13s-13 4-17 13c-1 3-5 3-5 0z" fill="${c}" ${O}/>`;
+const gl = () => `<g fill="none" stroke="${INK}" stroke-width="2.4"><circle cx="53" cy="47" r="7.2"/><circle cx="67" cy="47" r="7.2"/><path d="M60.2 47h-.4"/></g>`;
+
+P.mom = () => bgc('#FFE9EF') +
+  `<path d="M33 47c0-18 11-29 27-29s27 11 27 29v26c0 6-9 6-9 0V47c0-6-8-10-18-10s-18 4-18 10v26c0 6-9 6-9 0z" fill="#4A3226" ${O}/>` +
+  neckP() + dome('#F0678C') + faceP() + fringe('#4A3226') + eyesP() + smile(60, 57, 7, 4.5) + cheek();
+P.dad = () => bgc('#E4EEFF') + neckP() + dome('#4B7FD6') + faceP() +
+  fringe('#3E2B20') + eyesP() + smile(60, 57, 7, 4.5);
+P.baby = () => bgc('#FFF4E1') +
+  `<rect x="32" y="68" width="56" height="48" rx="24" fill="#FFFBF2" ${O}/>` +
+  `<path d="M52 78h16l-4 14h-8z" fill="#FFD9E2" ${O}/>` +
+  circle(60, 50, 20, SKIN) +
+  path('M54 31c0-6 8-7 9-1 0 5-6 7-9 1z', '#7A5230') +
+  dot(53, 50, 3) + dot(67, 50, 3) + smile(60, 58, 6, 4) +
+  `<ellipse cx="42" cy="55" rx="3.6" ry="2.4" fill="#F58FA8" opacity=".6"/><ellipse cx="78" cy="55" rx="3.6" ry="2.4" fill="#F58FA8" opacity=".6"/>`;
+P.brother = () => bgc('#E9F7E4') + neckP() + dome('#7CBF5A') + faceP() +
+  `<path d="M38 44c0-15 9-24 22-24s22 9 22 24c0 3-4 3-5 0-2-5-5-8-9-10 0 4-6 6-13 6-5 0-9 1-12 4-1 3-5 3-5 0z" fill="#4A3226" ${O}/>` +
+  eyesP() + smile(60, 57, 7, 4.5);
+P.sister = () => bgc('#FFF6D9') + circle(31, 52, 10, '#4A3226') + circle(89, 52, 10, '#4A3226') +
+  neckP() + dome('#F5C542') + faceP() + fringe('#4A3226') + eyesP() + smile(60, 57, 7, 4.5) + cheek('#F0789E') +
+  `<circle cx="88" cy="40" r="4" fill="#F0678C" ${O}/>`;
+P.grandma = () => bgc('#F3E9FF') + circle(60, 20, 10, '#C9CAD2') + hairBob('#C9CAD2') +
+  neckP() + dome('#9B7BC4') + faceP() + fringe('#C9CAD2') + gl() + smile(60, 58, 6, 3.5) + cheek('#E8A0B4');
+P.grandpa = () => bgc('#EEF3E8') + neckP() + dome('#8A7B5C') + faceP() +
+  `<path d="M38 46c0-12 8-19 22-19s22 7 22 19c0 2-3 3-4 1-3-6-8-9-18-9s-15 3-18 9c-1 2-4 1-4-1z" fill="#D6D6DB" ${O}/>` +
+  gl() + `<path d="M52 57q8 5 16 0q-8-3-16 0z" fill="#D6D6DB" ${O}/>` +
+  smile(60, 64, 5, 3);
+P.family = () => bgc('#FFF6E9') +
+  `<path d="M8 116c0-15 10-24 24-24s24 9 24 24z" fill="#F0678C" ${O}/>` + circle(32, 72, 15, SKIN) +
+  `<path d="M17 74c0-12 6-18 15-18s15 6 15 18v6c0 4-5 4-5 0v-6c0-3-4-5-10-5s-10 2-10 5v6c0 4-5 4-5 0z" fill="#4A3226" ${O}/>` +
+  dot(27, 72, 2.4) + dot(37, 72, 2.4) + smile(32, 79, 4, 3) +
+  `<path d="M64 116c0-15 10-24 24-24s24 9 24 24z" fill="#4B7FD6" ${O}/>` + circle(88, 72, 15, SKIN) +
+  `<path d="M73 74c0-12 6-18 15-18s15 6 15 18c0 3-4 3-5 0-2-6-5-8-10-8s-8 2-10 8c-1 3-5 3-5 0z" fill="#3E2B20" ${O}/>` +
+  dot(83, 72, 2.4) + dot(93, 72, 2.4) + smile(88, 79, 4, 3) +
+  `<path d="M46 116c0-13 6-21 14-21s14 8 14 21z" fill="#7CBF5A" ${O}/>` + circle(60, 82, 12, SKIN) +
+  `<path d="M49 82c0-9 5-14 11-14s11 5 11 14c-3-4-5-6-11-6s-8 2-11 6z" fill="#4A3226" ${O}/>` +
+  dot(56, 82, 2.2) + dot(64, 82, 2.2) + smile(60, 87, 3.6, 2.6);
+P.boy = () => bgc('#E9F4FF') + neckP() + dome('#57A7E0') + faceP() +
+  `<path d="M38 44c0-15 9-24 22-24s22 9 22 24c0 3-4 3-5 0-2-5-5-8-9-10 0 4-6 6-13 6-5 0-9 1-12 4-1 3-5 3-5 0z" fill="#3E2B20" ${O}/>` +
+  eyesP() + smile(60, 57, 7, 4.5) +
+  circle(90, 94, 13, '#E8453C') + arc('M85 90q5 5 10 0', 2.2, '#FFFFFF');
+P.girl = () => bgc('#FFEFF6') + circle(88, 46, 9, '#4A3226') + neckP() + dome('#8E7BD6') + faceP() + fringe('#4A3226') +
+  eyesP() + smile(60, 57, 7, 4.5) + cheek('#F0789E') + `<circle cx="79" cy="38" r="4.2" fill="#F0678C" ${O}/>`;
+P.uncle = () => bgc('#E6F6F2') + neckP() + dome('#2FA48F') + faceP() + fringe('#2E211A') + eyesP() +
+  `<path d="M52 58q4 3 8 1q4 2 8-1" fill="none" stroke="#2E211A" stroke-width="3.4" stroke-linecap="round"/>` +
+  smile(60, 62, 5, 3);
+P.aunt = () => bgc('#FFF0E2') + hairBob('#5B3A28') + neckP() + dome('#F2842B') + faceP() + fringe('#5B3A28') +
+  dot(43, 56, 2.2, '#F5C542') + dot(77, 56, 2.2, '#F5C542') + eyesP() + smile(60, 57, 7, 4.5) + cheek();
+
+/* ================= 동물 ================= */
+const A = {};
+A.dog = () => bgc('#FFF1E0') +
+  `<ellipse cx="30" cy="52" rx="10" ry="19" fill="#B47845" ${O} transform="rotate(-14 30 52)"/>` +
+  `<ellipse cx="90" cy="52" rx="10" ry="19" fill="#B47845" ${O} transform="rotate(14 90 52)"/>` +
+  circle(60, 50, 27, '#C98B5A') + ellipse(60, 64, 17, 13, '#FFF0DE') +
+  dot(49, 43, 4) + dot(71, 43, 4) + ellipse(60, 57, 6.5, 5, INK) +
+  arc('M60 62v5') + arc('M54 70q6 6 12 0') + `<path d="M60 70q7 12 13 2" fill="#F07A8E" ${O}/>`;
+A.cat = () => bgc('#F1F1FB') +
+  path('M36 34l2-20 18 12z', '#9AA3B5') + path('M84 34l-2-20-18 12z', '#9AA3B5') +
+  circle(60, 54, 26, '#9AA3B5') + ellipse(60, 66, 15, 11, '#F4F6FA') +
+  dot(49, 49, 4) + dot(71, 49, 4) + path('M56 60l4 4 4-4z', '#F0789E') +
+  arc('M60 64v4') + arc('M56 70q-6 4 -8 0') + arc('M64 70q6 4 8 0') +
+  arc('M30 58h14', 2.4) + arc('M30 66h14', 2.4) + arc('M90 58h-14', 2.4) + arc('M90 66h-14', 2.4);
+A.rabbit = () => bgc('#FDF0F4') +
+  `<ellipse cx="48" cy="26" rx="8" ry="22" fill="#FFFFFF" ${O} transform="rotate(-10 48 26)"/>` +
+  `<ellipse cx="72" cy="26" rx="8" ry="22" fill="#FFFFFF" ${O} transform="rotate(10 72 26)"/>` +
+  `<ellipse cx="48" cy="26" rx="4" ry="15" fill="#F7B9CC" transform="rotate(-10 48 26)"/>` +
+  `<ellipse cx="72" cy="26" rx="4" ry="15" fill="#F7B9CC" transform="rotate(10 72 26)"/>` +
+  circle(60, 58, 26, '#FFFFFF') + dot(50, 54, 4) + dot(70, 54, 4) +
+  path('M56 64l4 4 4-4z', '#F0789E') + arc('M60 68v4') + arc('M55 73q5 4 10 0') + blush('#F7B9CC');
+A.cow = () => bgc('#EAF6EF') +
+  ellipse(28, 60, 10, 7, '#F2F5F7') + ellipse(92, 60, 10, 7, '#F2F5F7') +
+  circle(60, 52, 27, '#FFFFFF') +
+  path('M40 30q4-10 10-4q-6 4-10 4z', '#E9D6A8') + path('M80 30q-4-10 -10-4q6 4 10 4z', '#E9D6A8') +
+  `<ellipse cx="46" cy="40" rx="9" ry="7" fill="#3b332e" opacity=".85"/>` +
+  `<ellipse cx="75" cy="60" rx="8" ry="6" fill="#3b332e" opacity=".85"/>` +
+  ellipse(60, 66, 16, 12, '#F7C6CE') + dot(54, 65, 2.4) + dot(66, 65, 2.4) +
+  dot(49, 48, 4) + dot(71, 48, 4);
+A.pig = () => bgc('#FFEDF1') +
+  path('M36 34l4-16 16 8z', '#F08FA8') + path('M84 34l-4-16-16 8z', '#F08FA8') +
+  circle(60, 52, 27, '#F7A8BE') + ellipse(60, 64, 16, 12, '#F58FA8') + dot(54, 64, 2.6, '#C4526C') + dot(66, 64, 2.6, '#C4526C') +
+  dot(49, 46, 4) + dot(71, 46, 4) + smile(60, 78, 5, 3);
+A.duck = () => bgc('#EAF6FF') +
+  ellipse(60, 82, 30, 22, '#FFD34E') +
+  path('M62 66q4-18 0-22', '#FFD34E') + circle(60, 46, 22, '#FFD34E') +
+  path('M81 42l18 7-18 8z', '#F2842B') + dot(58, 41, 3.8) +
+  path('M44 74q16 12 28 0q-6 20-28 0z', '#F5C542') +
+  `<ellipse cx="60" cy="102" rx="26" ry="6" fill="#BFE3F7" opacity=".8"/>` + arc('M46 94v6', 2.8) + arc('M74 94v6', 2.8);
+A.lion = () => bgc('#FFF3DC') +
+  Array.from({ length: 12 }, (_, i) => {
+    const a = (i * 30) * Math.PI / 180;
+    return circle(60 + Math.cos(a) * 34, 54 + Math.sin(a) * 34, 10, '#E8973F');
+  }).join('') +
+  circle(60, 54, 30, '#F5C06A') + ellipse(60, 66, 17, 13, '#FFF0D2') +
+  dot(49, 47, 4) + dot(71, 47, 4) + path('M54 60h12l-6 6z', '#B4542A') +
+  arc('M60 66v5') + arc('M54 72q6 5 12 0');
+A.tiger = () => bgc('#FFF0DE') +
+  path('M36 32l2-16 14 10z', '#F2842B') + path('M84 32l-2-16-14 10z', '#F2842B') +
+  circle(60, 54, 27, '#F2842B') +
+  path('M50 30l-4 12 8-4z', INK) + path('M70 30l4 12-8-4z', INK) + path('M60 28v12l5-6z', INK) +
+  path('M34 52h10l-4 6z', INK) + path('M86 52h-10l4 6z', INK) +
+  ellipse(60, 66, 16, 12, '#FFF6EA') + dot(49, 48, 4) + dot(71, 48, 4) +
+  path('M54 60h12l-6 6z', '#B4542A') + arc('M60 66v4') + arc('M54 72q6 5 12 0');
+A.elephant = () => bgc('#EEF1F5') +
+  `<ellipse cx="26" cy="56" rx="16" ry="22" fill="#AEB8C4" ${O}/>` +
+  `<ellipse cx="94" cy="56" rx="16" ry="22" fill="#AEB8C4" ${O}/>` +
+  circle(60, 50, 26, '#AEB8C4') +
+  path('M52 70c0 22 4 30 8 30s8-8 8-30' , '#AEB8C4') +
+  path('M56 96q10 6 16-2', '#8F9AA6') +
+  dot(49, 44, 4) + dot(71, 44, 4) + arc('M50 34q10-6 20 0', 3);
+A.monkey = () => bgc('#FFF2E6') +
+  circle(28, 56, 11, '#A5714A') + circle(92, 56, 11, '#A5714A') +
+  circle(60, 52, 25, '#A5714A') + `<ellipse cx="60" cy="58" rx="19" ry="17" fill="#F5D6B4"/>` +
+  dot(52, 50, 4) + dot(68, 50, 4) + ellipse(60, 64, 11, 8, '#F5D6B4') +
+  dot(56, 61, 2.2) + dot(64, 61, 2.2) + smile(60, 68, 6, 4);
+A.bear = () => bgc('#F6EEE3') +
+  circle(34, 30, 12, '#8B5E3C') + circle(86, 30, 12, '#8B5E3C') + circle(60, 54, 28, '#8B5E3C') +
+  ellipse(60, 66, 17, 13, '#E8C9A6') + dot(49, 47, 4) + dot(71, 47, 4) +
+  ellipse(60, 60, 6, 4.6, INK) + arc('M60 65v4') + arc('M54 72q6 5 12 0');
+A.bird = () => bgc('#E8F6FF') +
+  ellipse(58, 66, 30, 24, '#5AA9E6') + circle(58, 38, 20, '#5AA9E6') +
+  path('M77 32l14 7-14 7z', '#F2842B') + dot(65, 33, 4) +
+  path('M66 64q16 4 14 18q-14-2-14-18z', '#8FC6F0') +
+  path('M30 62l-16-8 4 14z', '#3E86C4') + arc('M50 90v10', 2.8) + arc('M66 90v10', 2.8) +
+  arc('M42 100h16', 2.8) + arc('M58 100h16', 2.8);
+
+/* ================= 탈것 ================= */
+const V = {};
+const road = () => `<rect x="6" y="100" width="108" height="6" rx="3" fill="#DCE5EE"/>`;
+const wheel = (cx, cy, r = 10) => circle(cx, cy, r, '#3b332e') + circle(cx, cy, r * 0.42, '#D7DEE5', 'stroke-width="0"');
+V.car = () => bgc('#E9F0F8') + road() +
+  path('M20 84v-12q0-6 6-6h10l8-16h30l9 16h11q6 0 6 6v12z', '#E8453C') +
+  path('M45 66l6-12h18l7 12z', '#BFE6F7') + rect(24, 78, 72, 8, 4, 'none', 'stroke-width="0" fill="#C73831"') +
+  wheel(38, 88) + wheel(82, 88) + rect(90, 70, 8, 5, 2, '#FFE28A', 'stroke-width="2"');
+V.bus = () => bgc('#FFF6DD') + road() +
+  rect(14, 36, 92, 56, 12, '#F5C542') + rect(22, 44, 20, 18, 4, '#BFE6F7') + rect(48, 44, 20, 18, 4, '#BFE6F7') +
+  rect(74, 44, 22, 18, 4, '#BFE6F7') + rect(76, 68, 14, 24, 4, '#D9AE2B') + wheel(38, 94, 9) + wheel(84, 94, 9);
+V.train = () => bgc('#EAF1FB') + road() +
+  circle(30, 26, 7, '#E4EAF2') + circle(44, 20, 9, '#E4EAF2') +
+  rect(48, 34, 20, 22, 5, '#4B7FD6') + rect(28, 50, 68, 36, 8, '#4B7FD6') +
+  rect(36, 58, 18, 16, 4, '#BFE6F7') + rect(60, 58, 18, 16, 4, '#BFE6F7') +
+  rect(20, 44, 12, 42, 4, '#2F5EA8') + rect(12, 46, 10, 8, 3, '#2F5EA8') +
+  wheel(42, 92, 9) + wheel(62, 92, 9) + wheel(82, 92, 9);
+V.taxi = () => bgc('#FFF7D6') + road() +
+  path('M20 84v-12q0-6 6-6h10l8-16h30l9 16h11q6 0 6 6v12z', '#F5C518') +
+  path('M45 66l6-12h18l7 12z', '#BFE6F7') + rect(50, 40, 20, 10, 3, '#FFF6D6') +
+  `<path d="M54 44h6v-3h-6zM62 44h6v-3h-6z" fill="${INK}"/>` + wheel(38, 88) + wheel(82, 88) +
+  rect(90, 70, 8, 5, 2, '#FFE28A', 'stroke-width="2"');
+V.truck = () => bgc('#EAF4FF') + road() +
+  rect(48, 36, 56, 46, 6, '#F2F5F7') + rect(52, 44, 20, 12, 3, '#D7E2EC', 'stroke-width="2"') +
+  rect(78, 44, 20, 12, 3, '#D7E2EC', 'stroke-width="2"') +
+  path('M18 82v-26q0-6 6-6h22v32z', '#3E86C4') + rect(24, 56, 16, 12, 3, '#BFE6F7') +
+  wheel(38, 90) + wheel(78, 90) + rect(20, 78, 14, 5, 2, '#FFE28A', 'stroke-width="2"');
+V.bicycle = () => bgc('#EAF7EE') + road() +
+  circle(32, 72, 21, 'none', 'stroke-width="4"') + circle(88, 72, 21, 'none', 'stroke-width="4"') +
+  circle(32, 72, 4, '#3b332e') + circle(88, 72, 4, '#3b332e') +
+  path('M32 72l20-26h18l18 26', 'none', 'stroke-width="4"') + path('M52 46l16 26H32', 'none', 'stroke-width="4"') +
+  path('M70 46h14', 'none', 'stroke-width="4"') + path('M46 40h14', 'none', 'stroke-width="5"') +
+  rect(50, 34, 16, 6, 3, '#E8453C');
+V.motorcycle = () => bgc('#FFF0EC') + road() +
+  circle(30, 78, 16, 'none', 'stroke-width="5"') + circle(90, 78, 16, 'none', 'stroke-width="5"') +
+  path('M30 78q14-26 34-26h12q12 0 14 26', '#E8453C') +
+  path('M56 52h18l6 12H62z', '#C73831') + path('M74 44h14', 'none', 'stroke-width="4"') +
+  rect(74, 40, 16, 6, 3, '#3b332e') + circle(60, 58, 4, '#FFE28A');
+V.scooter = () => bgc('#E6F7F5') + road() +
+  rect(28, 74, 52, 8, 4, '#2FA48F') + circle(34, 88, 8, '#3b332e') + circle(76, 88, 8, '#3b332e') +
+  path('M78 74V38', 'none', 'stroke-width="5"') + path('M66 34h24', 'none', 'stroke-width="5"') +
+  circle(34, 88, 3, '#D7DEE5', 'stroke-width="0"') + circle(76, 88, 3, '#D7DEE5', 'stroke-width="0"');
+V.subway = () => bgc('#E9EEF7') +
+  rect(22, 26, 76, 70, 16, '#C9D3E0') + rect(32, 38, 56, 28, 8, '#9FD8EF') +
+  rect(40, 24, 40, 10, 4, '#3E86C4') + circle(36, 82, 6, '#FFE28A') + circle(84, 82, 6, '#FFE28A') +
+  rect(50, 74, 20, 8, 3, '#3b332e') + `<rect x="14" y="100" width="92" height="5" rx="2" fill="#B9C4D0"/>` +
+  `<rect x="14" y="106" width="92" height="5" rx="2" fill="#B9C4D0"/>`;
+V.ambulance = () => bgc('#F2F7FF') + road() +
+  path('M18 82v-26q0-6 6-6h30l10-12h22q6 0 6 6v38z', '#FFFFFF') +
+  rect(24, 56, 18, 12, 3, '#BFE6F7') + path('M66 44h14l6 12H66z', '#BFE6F7') +
+  rect(30, 62, 6, 18, 2, '#E8453C', 'stroke-width="0"') + rect(24, 68, 18, 6, 2, '#E8453C', 'stroke-width="0"') +
+  rect(62, 30, 20, 7, 3, '#E8453C') + circle(67, 33.5, 2.6, '#5AA9E6', 'stroke-width="0"') +
+  wheel(40, 90) + wheel(84, 90);
+V['fire truck'] = () => bgc('#FFECEA') + road() +
+  rect(16, 56, 88, 30, 6, '#E8453C') + rect(16, 50, 26, 12, 4, '#C73831') +
+  rect(22, 38, 26, 14, 4, '#F2F5F7') + rect(56, 58, 16, 12, 3, '#FFE28A', 'stroke-width="2"') +
+  path('M54 48l34-7', 'none', 'stroke-width="4"') + path('M56 56l34-7', 'none', 'stroke-width="4"') +
+  arc('M60 48l4 6', 3) + arc('M70 46l4 6', 3) + arc('M80 44l4 6', 3) +
+  rect(54, 28, 26, 6, 3, '#3E86C4') + wheel(38, 90) + wheel(82, 90);
+V['police car'] = () => bgc('#EDF3FB') + road() +
+  path('M20 84v-12q0-6 6-6h10l8-16h30l9 16h11q6 0 6 6v12z', '#FFFFFF') +
+  path('M45 66l6-12h18l7 12z', '#BFE6F7') + rect(24, 72, 66, 7, 3, '#3E86C4', 'stroke-width="0"') +
+  rect(48, 42, 24, 8, 4, '#3b332e') + circle(55, 46, 3.6, '#E8453C', 'stroke-width="0"') + circle(65, 46, 3.6, '#3E86C4', 'stroke-width="0"') +
+  wheel(38, 88) + wheel(82, 88);
+
+/* ================= 음식 ================= */
+const F = {};
+F.apple = () => bgc('#FFEDEA') +
+  path('M60 36c-6-4-16-6-24 2-9 9-8 30 4 44 6 7 12 7 20 2 8 5 14 5 20-2 12-14 13-35 4-44-8-8-18-6-24-2z', '#E8453C') +
+  path('M58 36c0-8 2-14 6-18', 'none', 'stroke-width="4" stroke="#8B5E3C"') +
+  path('M62 30q14-10 22-2-12 8-22 2z', '#4FAF5A') +
+  `<path d="M44 56q4-6 10-6" fill="none" stroke="#FFFFFF" stroke-width="3.4" opacity=".7" stroke-linecap="round"/>`;
+F.banana = () => bgc('#FFF9E0') +
+  path('M28 36c4 34 26 56 58 52 6-1 8-6 3-9-22 0-40-16-47-44-1-5-9-5-14 1z', '#F5C518') +
+  path('M30 36q-2 20 8 36', 'none', 'stroke-width="3" stroke="#D9AE2B"') +
+  circle(88, 87, 4, '#8B6B2A');
+F.bread = () => bgc('#FBF1E2') +
+  path('M26 74c0-22 14-36 34-36s34 14 34 36c0 8-6 12-14 12H40c-8 0-14-4-14-12z', '#D9A25E') +
+  path('M40 50q-6 12-6 24', 'none', 'stroke-width="3" stroke="#B87F3E"') +
+  path('M60 45q-6 14-6 30', 'none', 'stroke-width="3" stroke="#B87F3E"') +
+  path('M80 50q6 12 6 24', 'none', 'stroke-width="3" stroke="#B87F3E"');
+F.milk = () => bgc('#F1F7FF') +
+  path('M38 44h44v54a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6z', '#FFFFFF') +
+  path('M38 44l10-16h24l10 16z', '#EAF2FA') + rect(38, 62, 44, 18, 0, '#3E86C4') +
+  `<path d="M52 70h16" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>` +
+  path('M50 32h20', 'none', 'stroke-width="3"');
+F.water = () => bgc('#E9F6FF') +
+  path('M40 26h40l-6 74a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', '#E9F6FF') +
+  path('M42 58h36l-4 42a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', '#6FC0EE', 'stroke-width="0"') +
+  path('M40 26h40l-6 74a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', 'none', 'stroke-width="3.2"');
+F.juice = () => bgc('#FFF3E6') +
+  path('M40 30h40l-6 70a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', '#FFFFFF') +
+  path('M42 60h36l-4 40a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', '#F2842B', 'stroke-width="0"') +
+  path('M40 30h40l-6 70a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8z', 'none', 'stroke-width="3.2"') +
+  path('M58 28l6-22', 'none', 'stroke-width="5" stroke="#E8453C" stroke-linecap="round"');
+F.egg = () => bgc('#FFF9EA') +
+  path('M34 62c0-16 10-30 26-30s28 12 28 28-10 26-26 26S34 76 34 62z', '#FFFFFF') +
+  circle(60, 60, 13, '#F5C518') + `<circle cx="56" cy="56" r="4" fill="#FFE28A"/>`;
+F.rice = () => bgc('#F3F7F2') +
+  path('M24 64h72c-2 22-16 34-36 34S26 86 24 64z', '#FFFFFF') +
+  path('M24 64h72', 'none', 'stroke-width="3.2"') +
+  path('M34 60c0-14 12-24 26-24s26 10 26 24z', '#FFFFFF') +
+  path('M40 50q6-8 14-10', 'none', 'stroke-width="2.6" stroke="#DCE5EE"') +
+  path('M62 34q10 2 14 12', 'none', 'stroke-width="2.6" stroke="#DCE5EE"');
+F.cheese = () => bgc('#FFF8DE') +
+  `<path d="M30 48l18-18h48L80 48z" fill="#FFDE7A" ${O}/>` +
+  `<path d="M80 48l16-18v42L80 88z" fill="#E0AC2E" ${O}/>` +
+  rect(30, 48, 50, 40, 5, '#F5C518') +
+  circle(46, 62, 7, '#FFDE7A', 'stroke-width="2.4"') + circle(66, 74, 5, '#FFDE7A', 'stroke-width="2.4"') +
+  circle(64, 56, 4, '#FFDE7A', 'stroke-width="2.4"');
+F.pizza = () => bgc('#FFEFE4') +
+  path('M60 22L96 96q-36 14 -72 0z', '#F5C542') +
+  path('M60 22L96 96q-36 14 -72 0z', '#F2842B', 'transform="translate(6 18) scale(.86)"') +
+  path('M60 22L96 96q-36 14 -72 0z', 'none', 'stroke-width="3.2"') +
+  circle(60, 56, 7, '#E8453C', 'stroke-width="2.4"') + circle(44, 76, 6, '#E8453C', 'stroke-width="2.4"') +
+  circle(76, 76, 6, '#E8453C', 'stroke-width="2.4"') + circle(60, 88, 5, '#4FAF5A', 'stroke-width="2"');
+F.cookie = () => bgc('#FBF2E3') +
+  circle(60, 60, 34, '#D9A25E') + circle(47, 50, 5, '#6B4423', 'stroke-width="0"') +
+  circle(72, 48, 4.4, '#6B4423', 'stroke-width="0"') + circle(60, 68, 5.4, '#6B4423', 'stroke-width="0"') +
+  circle(78, 72, 4, '#6B4423', 'stroke-width="0"') + circle(44, 70, 4, '#6B4423', 'stroke-width="0"');
+F['ice cream'] = () => bgc('#FFF0F5') +
+  path('M44 58h32l-14 48q-2 6-4 0z', '#D9A25E') +
+  path('M46 62l12 40M62 62l-12 40', 'none', 'stroke-width="2.4" stroke="#B87F3E"') +
+  circle(60, 40, 20, '#F7B9CC') + circle(60, 44, 20, '#FFF3D6', 'stroke-width="0"') +
+  `<path d="M40 44a20 20 0 0 0 40 0" fill="#FFF3D6" ${O}/>` +
+  circle(60, 24, 20, '#F7B9CC') + circle(60, 12, 4, '#E8453C', 'stroke-width="0"');
+
+/* ================= 색깔 (스와치 + 사물) ================= */
+const swatch = (c, inner) => bgc('#FFFFFF') +
+  `<rect x="18" y="18" width="84" height="84" rx="24" fill="${c}" stroke="${INK}" stroke-width="3.2"/>` + inner;
+const C = {};
+C.red = () => swatch('#E8453C', `<path d="M60 52c-4-3-11-4-16 1-6 6-5 20 3 30 4 4 8 4 13 1 5 3 9 3 13-1 8-10 9-24 3-30-5-5-12-4-16-1z" fill="#FFFFFF" opacity=".92"/><path d="M60 52v-8" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>`);
+C.yellow = () => swatch('#F5C518', `<path d="M40 42c3 22 17 37 38 34 4-1 5-4 2-6-14 0-26-10-30-28-1-3-6-3-10 0z" fill="#FFFFFF" opacity=".92"/>`);
+C.green = () => swatch('#4FAF5A', `<path d="M76 40c-20 2-32 14-32 30 0 6 4 10 10 10 16 0 26-14 22-40z" fill="#FFFFFF" opacity=".92"/><path d="M64 56l-14 20" stroke="#4FAF5A" stroke-width="4" stroke-linecap="round"/>`);
+C.blue = () => swatch('#3E86C4', `<path d="M60 32c9 15 15 21 15 30a15 15 0 0 1-30 0c0-9 6-15 15-30z" fill="#FFFFFF" opacity=".92"/>`);
+C.purple = () => swatch('#8E5BC9', `<circle cx="52" cy="48" r="9" fill="#FFFFFF" opacity=".92"/><circle cx="68" cy="48" r="9" fill="#FFFFFF" opacity=".92"/><circle cx="60" cy="62" r="9" fill="#FFFFFF" opacity=".92"/><circle cx="60" cy="78" r="7" fill="#FFFFFF" opacity=".92"/>`);
+C.pink = () => swatch('#F58FB4', `<g fill="#FFFFFF" opacity=".92"><circle cx="60" cy="42" r="11"/><circle cx="76" cy="54" r="11"/><circle cx="68" cy="72" r="11"/><circle cx="52" cy="72" r="11"/><circle cx="44" cy="54" r="11"/></g><circle cx="60" cy="60" r="8" fill="#F5C518"/>`);
+C.brown = () => swatch('#8B5E3C', `<circle cx="46" cy="44" r="8" fill="#FFFFFF" opacity=".92"/><circle cx="74" cy="44" r="8" fill="#FFFFFF" opacity=".92"/><circle cx="60" cy="62" r="18" fill="#FFFFFF" opacity=".92"/><ellipse cx="60" cy="68" rx="8" ry="6" fill="#8B5E3C"/>`);
+C.black = () => swatch('#2B2B2B', `<path d="M46 48l2-12 11 8z" fill="#FFFFFF" opacity=".92"/><path d="M74 48l-2-12-11 8z" fill="#FFFFFF" opacity=".92"/><circle cx="60" cy="62" r="17" fill="#FFFFFF" opacity=".92"/>`);
+C.white = () => swatch('#FFFFFF', `<path d="M40 66a12 12 0 0 1 2-24 16 16 0 0 1 30-4 13 13 0 0 1 6 28z" fill="#EAF2FA" stroke="${INK}" stroke-width="2.6"/>`);
+C.gray = () => swatch('#9AA1A9', `<ellipse cx="46" cy="56" rx="10" ry="14" fill="#FFFFFF" opacity=".92"/><ellipse cx="74" cy="56" rx="10" ry="14" fill="#FFFFFF" opacity=".92"/><circle cx="60" cy="54" r="14" fill="#FFFFFF" opacity=".92"/><path d="M55 66c0 12 2 16 5 16s5-4 5-16" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".92"/>`);
+C.orange = () => swatch('#F2842B', `<path d="M60 84c-12 0-16-8-14-22 2-14 8-22 14-22s12 8 14 22c2 14-2 22-14 22z" fill="#FFFFFF" opacity=".92"/><path d="M60 40l-8-12M60 40l8-12" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".92"/>`);
+C.gold = () => swatch('#D9A925', `<path d="M60 34l8 16 18 3-13 13 3 18-16-8-16 8 3-18-13-13 18-3z" fill="#FFFFFF" opacity=".95"/>`);
+
+/* ================= 감정 (얼굴) ================= */
+const E = {};
+const faceBase = (tint, eyes, mouth, extra = '') =>
+  bgc(tint) + circle(60, 60, 40, '#FFE1A8') + eyes + mouth + extra;
+const eyesDots = () => dot(47, 55, 4.4) + dot(73, 55, 4.4);
+const eyesHappy = () => arc('M40 58q7-8 14 0', 4) + arc('M66 58q7-8 14 0', 4);
+const eyesWide = () => circle(47, 54, 8, '#FFFFFF', 'stroke-width="2.6"') + circle(73, 54, 8, '#FFFFFF', 'stroke-width="2.6"') +
+  dot(47, 54, 3.4) + dot(73, 54, 3.4);
+const eyesClosed = () => arc('M40 58q7 7 14 0', 4) + arc('M66 58q7 7 14 0', 4);
+const eyesHalf = () => arc('M40 56h14', 4) + arc('M66 56h14', 4) + dot(47, 60, 3) + dot(73, 60, 3);
+E.happy = () => faceBase('#FFF3C4', eyesHappy(), smile(60, 70, 14, 8), `<ellipse cx="38" cy="66" rx="6" ry="3.4" fill="#F58FA8" opacity=".55"/><ellipse cx="82" cy="66" rx="6" ry="3.4" fill="#F58FA8" opacity=".55"/>`);
+E.sad = () => faceBase('#DCE8F7', eyesDots() + arc('M40 46q7-6 14-1', 3.4) + arc('M66 45q7-5 14 1', 3.4), frown(60, 78, 12, 7),
+  `<path d="M78 68c3 6 8 8 8 12a8 8 0 0 1-16 0c0-4 5-6 8-12z" fill="#6FC0EE" ${O}/>`);
+E.angry = () => faceBase('#FFD9D0', dot(47, 56, 4.4) + dot(73, 56, 4.4) + path('M38 42l16 8-16 2z', INK) + path('M82 42l-16 8 16 2z', INK),
+  frown(60, 80, 12, 6), `<ellipse cx="40" cy="70" rx="7" ry="4" fill="#F26D6D" opacity=".5"/><ellipse cx="80" cy="70" rx="7" ry="4" fill="#F26D6D" opacity=".5"/>`);
+E.scared = () => faceBase('#E4EDF2', eyesWide(), ellipse(60, 80, 9, 12, '#7A4A4A'),
+  `<path d="M86 40c4 7 9 10 9 15a9 9 0 0 1-18 0c0-5 5-8 9-15z" fill="#6FC0EE" ${O}/>`);
+E.excited = () => faceBase('#FFEFC2', eyesHappy(), ellipse(60, 72, 12, 11, '#7A4A4A') + ellipse(60, 76, 7, 5, '#F07A8E'),
+  `<path d="M24 32l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#F5C518"/><path d="M96 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#F5C518"/>`);
+E.tired = () => faceBase('#E7E7F3', eyesHalf(), arc('M48 80q6-6 12 0t12 0', 4),
+  `<path d="M88 44c4 7 8 10 8 14a8 8 0 0 1-16 0c0-4 4-7 8-14z" fill="#6FC0EE" ${O}/>`);
+E.sleepy = () => faceBase('#E3EAF9', eyesClosed() + arc('M40 46q7-5 14 0', 3.4) + arc('M66 46q7-5 14 0', 3.4), ellipse(60, 76, 4.5, 5.5, '#7A4A4A'),
+  `<text x="88" y="34" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="18" font-weight="700" fill="${INK}">Z</text><text x="100" y="20" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="13" font-weight="700" fill="${INK}">z</text>`);
+E.hungry = () => faceBase('#FFEAD6', eyesDots(), ellipse(60, 78, 11, 8, '#7A4A4A'),
+  `<circle cx="90" cy="30" r="17" fill="#FFFFFF" ${O}/><circle cx="76" cy="45" r="4" fill="#FFFFFF" ${O}/>` +
+  `<ellipse cx="95" cy="26" rx="8" ry="7" fill="#C98B5A" ${O}/>` +
+  `<path d="M88 32l-6 8" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><circle cx="80" cy="42" r="3.4" fill="#FFF6E6" ${O}/>`);
+E.thirsty = () => faceBase('#E1F3FF', eyesDots(), `<path d="M48 74q12 18 24 0z" fill="#F07A8E" ${O}/>`,
+  `<path d="M88 40c4 7 9 10 9 15a9 9 0 0 1-18 0c0-5 5-8 9-15z" fill="#6FC0EE" ${O}/>`);
+E.kind = () => faceBase('#FFE9F3', eyesHappy(), smile(60, 70, 12, 7),
+  `<path d="M60 30c-4-8-16-8-16 2 0 8 10 12 16 18 6-6 16-10 16-18 0-10-12-10-16-2z" fill="#F0678C"/>`);
+E.funny = () => faceBase('#FFF6CC', dot(47, 56, 4.4) + arc('M66 56q7-8 14 0', 4), ellipse(60, 74, 11, 9, '#7A4A4A') +
+  `<path d="M56 82q4 12 12 4q-6-6-12-4z" fill="#F07A8E" ${O}/>`);
+E.love = () => faceBase('#FFDCE6',
+  `<path d="M47 48c-3-5-11-5-11 1 0 6 7 9 11 13 4-4 11-7 11-13 0-6-8-6-11-1z" fill="#E8453C"/>` +
+  `<path d="M73 48c-3-5-11-5-11 1 0 6 7 9 11 13 4-4 11-7 11-13 0-6-8-6-11-1z" fill="#E8453C"/>`,
+  smile(60, 76, 12, 7));
+
+/* ================= 주제 아이콘 ================= */
+const T = {};
+T.family = () => bgc('#FFE9EF') + circle(60, 46, 20, SKIN) + path('M38 46c0-14 9-23 22-23s22 9 22 23z', HAIR) +
+  dot(53, 48, 3.4) + dot(67, 48, 3.4) + smile(60, 58, 6, 4) +
+  path('M18 116c0-18 16-28 42-28s42 10 42 28z', '#F0678C') ;
+T.animals = () => bgc('#FFF1E0') +
+  circle(30, 44, 12, '#C98B5A') + circle(90, 44, 12, '#C98B5A') + circle(60, 42, 12, '#C98B5A') +
+  ellipse(60, 70, 22, 26, '#C98B5A') + ellipse(60, 84, 12, 14, '#FFF0DE') +
+  dot(52, 66, 3.4) + dot(68, 66, 3.4) + ellipse(60, 76, 5, 4, INK);
+T.vehicles = () => bgc('#E9F0F8') + road() +
+  path('M20 84v-12q0-6 6-6h10l8-16h30l9 16h11q6 0 6 6v12z', '#E8453C') +
+  path('M45 66l6-12h18l7 12z', '#BFE6F7') + wheel(38, 88) + wheel(82, 88);
+T.food = () => bgc('#FFEDEA') +
+  path('M60 36c-6-4-16-6-24 2-9 9-8 30 4 44 6 7 12 7 20 2 8 5 14 5 20-2 12-14 13-35 4-44-8-8-18-6-24-2z', '#E8453C') +
+  path('M58 36c0-8 2-14 6-18', 'none', 'stroke-width="4" stroke="#8B5E3C"') +
+  path('M62 30q14-10 22-2-12 8-22 2z', '#4FAF5A');
+T.colors = () => bgc('#FFFFFF') +
+  path('M60 18c-24 0-42 16-42 38s16 38 38 38c8 0 10-6 6-10-4-5-2-12 4-12h12c10 0 16-8 16-20 0-20-14-34-34-34z', '#F2F5F7') +
+  circle(42, 40, 7, '#E8453C') + circle(64, 32, 7, '#F5C518') + circle(82, 44, 7, '#4FAF5A') +
+  circle(34, 62, 7, '#3E86C4') + circle(58, 56, 7, '#8E5BC9');
+T.feelings = () => bgc('#FFF3C4') + circle(60, 60, 40, '#FFE1A8') +
+  arc('M40 56q7-8 14 0', 4) + arc('M66 56q7-8 14 0', 4) + smile(60, 72, 14, 9) + blush();
+
+/* ================= 단어 → 그림 매핑 ================= */
+Object.assign(ARTS, P, A, V, F, C, E);
+['family', 'animals', 'vehicles', 'food', 'colors', 'feelings'].forEach((k) => { ARTS['T:' + k] = T[k]; });
+</script>
+<script>
+const L=[["mom", "Mom", "엄마"], ["dad", "Dad", "아빠"], ["baby", "Baby", "아기"], ["brother", "Brother", "형, 오빠"], ["sister", "Sister", "누나, 언니"], ["grandma", "Grandma", "할머니"], ["grandpa", "Grandpa", "할아버지"], ["family", "Family", "가족"], ["boy", "Boy", "남자아이"], ["girl", "Girl", "여자아이"], ["uncle", "Uncle", "삼촌"], ["aunt", "Aunt", "이모"], ["dog", "Dog", "개"], ["cat", "Cat", "고양이"], ["rabbit", "Rabbit", "토끼"], ["cow", "Cow", "소"], ["pig", "Pig", "돼지"], ["duck", "Duck", "오리"], ["lion", "Lion", "사자"], ["tiger", "Tiger", "호랑이"], ["elephant", "Elephant", "코끼리"], ["monkey", "Monkey", "원숭이"], ["bear", "Bear", "곰"], ["bird", "Bird", "새"], ["car", "Car", "자동차"], ["bus", "Bus", "버스"], ["train", "Train", "기차"], ["taxi", "Taxi", "택시"], ["truck", "Truck", "트럭"], ["bicycle", "Bicycle", "자전거"], ["motorcycle", "Motorcycle", "오토바이"], ["scooter", "Scooter", "킥보드"], ["subway", "Subway", "지하철"], ["ambulance", "Ambulance", "구급차"], ["fire truck", "Fire truck", "소방차"], ["police car", "Police car", "경찰차"], ["apple", "Apple", "사과"], ["banana", "Banana", "바나나"], ["bread", "Bread", "빵"], ["milk", "Milk", "우유"], ["water", "Water", "물"], ["juice", "Juice", "주스"], ["egg", "Egg", "달걀"], ["rice", "Rice", "밥"], ["cheese", "Cheese", "치즈"], ["pizza", "Pizza", "피자"], ["cookie", "Cookie", "쿠키"], ["ice cream", "Ice cream", "아이스크림"], ["red", "Red", "빨강"], ["yellow", "Yellow", "노랑"], ["green", "Green", "초록"], ["blue", "Blue", "파랑"], ["purple", "Purple", "보라"], ["pink", "Pink", "분홍"], ["brown", "Brown", "갈색"], ["black", "Black", "검정"], ["white", "White", "흰색"], ["gray", "Gray", "회색"], ["orange", "Orange", "주황"], ["gold", "Gold", "금색"], ["happy", "Happy", "기쁜"], ["sad", "Sad", "슬픈"], ["angry", "Angry", "화난"], ["scared", "Scared", "겁이 나는"], ["excited", "Excited", "신난"], ["tired", "Tired", "피곤한"], ["sleepy", "Sleepy", "졸린"], ["hungry", "Hungry", "배고픈"], ["thirsty", "Thirsty", "목마른"], ["kind", "Kind", "친절한"], ["funny", "Funny", "웃긴"], ["love", "Love", "사랑하다"]];
+const g=document.getElementById('g');
+L.forEach(function(row){var id=row[0],en=row[1],ko=row[2];var d=document.createElement('div');d.className='c';
+ var fn=ARTS[id]; if(!fn){d.innerHTML='<div style="color:red">MISSING '+id+'</div>';g.appendChild(d);return;}
+ d.innerHTML='<svg viewBox="0 0 120 120">'+fn()+'</svg><div class="n">'+en+'</div><div class="k">'+ko+'</div>';
+ g.appendChild(d);});
+</script></body></html>
