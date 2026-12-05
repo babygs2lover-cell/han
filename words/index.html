@@ -1164,6 +1164,18 @@ const PRAISE = ['정말 잘했어요!', '와, 맞았어요!', '최고예요!', '
 const au = new Audio();
 au.preload = 'auto';
 au.setAttribute('playsinline', '');
+const fx = new Audio();
+fx.preload = 'auto';
+fx.setAttribute('playsinline', '');
+function chime(name) {
+  try {
+    fx.pause();
+    fx.src = `audio/fx/${name}.wav`;
+    fx.currentTime = 0;
+    const p = fx.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+}
 function playUrl(url) {
   try {
     au.pause();
@@ -1402,6 +1414,7 @@ function answer(btn, w, q, wrap) {
     if (!q.missed) Q.first++;
     fb.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
     fb.className = 'feedback ok';
+    chime('ok');
     playWord(w.id);
     setTimeout(() => {
       if (Q.idx + 1 >= Q.qs.length) { finishQuiz(); }
@@ -1413,6 +1426,7 @@ function answer(btn, w, q, wrap) {
     setTimeout(() => btn.classList.add('dim'), 400);
     fb.textContent = '다시 들어 볼까요?';
     fb.className = 'feedback no';
+    chime('no');
   }
 }
 
